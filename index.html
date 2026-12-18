@@ -1450,28 +1450,62 @@
           <div class="form-row">
             <label class="checkbox-line">
               <input id="settingsTtsToggle" type="checkbox" checked />
-              <span>Озвучивать ответы Джарвиса (SpeechSynthesis)</span>
+              <span>Озвучивать ответы Джарвиса</span>
             </label>
           </div>
           <div class="form-row">
-            <label class="field-label" for="ttsVoiceSelect">Русский голос устройства</label>
-            <select id="ttsVoiceSelect" class="select">
-              <option value="auto">Авто (предпочитать спокойный мужской)</option>
+            <label class="field-label" for="ttsEngineSelect">Движок озвучки</label>
+            <select id="ttsEngineSelect" class="select">
+              <option value="gemini">Gemini TTS — как в кино (gemini-3.8-flash-tts)</option>
+              <option value="browser">Встроенный голос браузера (SpeechSynthesis)</option>
             </select>
           </div>
-          <div class="form-grid" style="margin-bottom:10px;">
-            <div class="form-row" style="margin-bottom:0;">
-              <label class="field-label" for="ttsRateRange">Скорость речи</label>
-              <div class="range-wrap">
-                <input id="ttsRateRange" type="range" min="0.7" max="1.35" step="0.02" value="0.96" />
-                <span id="ttsRateVal" class="range-val">0.96×</span>
+          <div id="geminiTtsOptions">
+            <div class="form-grid" style="margin-bottom:10px;">
+              <div class="form-row" style="margin-bottom:0;">
+                <label class="field-label" for="geminiTtsModelSelect">Модель Gemini TTS</label>
+                <select id="geminiTtsModelSelect" class="select">
+                  <option value="gemini-3.8-flash-tts">gemini-3.8-flash-tts (макс. качество)</option>
+                  <option value="gemini-3.8-flash-lite-tts">gemini-3.8-flash-lite-tts (быстрее)</option>
+                </select>
+              </div>
+              <div class="form-row" style="margin-bottom:0;">
+                <label class="field-label" for="geminiTtsVoiceSelect">Тембр (голос)</label>
+                <select id="geminiTtsVoiceSelect" class="select">
+                  <option value="Charon">Charon — спокойный, глубокий</option>
+                  <option value="Orus">Orus — уверенный, чёткий</option>
+                  <option value="Sadaltager">Sadaltager — рассудительный</option>
+                  <option value="Gacrux">Gacrux — зрелый, бархатный</option>
+                  <option value="Iapetus">Iapetus — чистый, ровный</option>
+                  <option value="Algenib">Algenib — низкий с хрипотцой</option>
+                </select>
               </div>
             </div>
-            <div class="form-row" style="margin-bottom:0;">
-              <label class="field-label" for="ttsPitchRange">Тон голоса (Pitch)</label>
-              <div class="range-wrap">
-                <input id="ttsPitchRange" type="range" min="0.6" max="1.3" step="0.05" value="0.9" />
-                <span id="ttsPitchVal" class="range-val">0.90</span>
+            <div class="notice-box notice-info" style="margin-bottom:10px; font-size:12px;">
+              Используется ваш сохранённый Gemini API-ключ. Если ключ не указан или возникла ошибка сети/лимита, Джарвис автоматически переключится на встроенный голос браузера.
+            </div>
+          </div>
+          <div id="browserTtsOptions" style="display:none;">
+            <div class="form-row">
+              <label class="field-label" for="ttsVoiceSelect">Русский голос устройства</label>
+              <select id="ttsVoiceSelect" class="select">
+                <option value="auto">Авто (предпочитать спокойный мужской)</option>
+              </select>
+            </div>
+            <div class="form-grid" style="margin-bottom:10px;">
+              <div class="form-row" style="margin-bottom:0;">
+                <label class="field-label" for="ttsRateRange">Скорость речи</label>
+                <div class="range-wrap">
+                  <input id="ttsRateRange" type="range" min="0.7" max="1.35" step="0.02" value="0.96" />
+                  <span id="ttsRateVal" class="range-val">0.96×</span>
+                </div>
+              </div>
+              <div class="form-row" style="margin-bottom:0;">
+                <label class="field-label" for="ttsPitchRange">Тон голоса (Pitch)</label>
+                <div class="range-wrap">
+                  <input id="ttsPitchRange" type="range" min="0.6" max="1.3" step="0.05" value="0.9" />
+                  <span id="ttsPitchVal" class="range-val">0.90</span>
+                </div>
               </div>
             </div>
           </div>
@@ -1612,6 +1646,9 @@
         apiKey: "",
         userAddress: "сэр",
         ttsEnabled: true,
+        ttsEngine: "gemini",
+        geminiTtsModel: "gemini-3.8-flash-tts",
+        geminiTtsVoice: "Charon",
         ttsRate: 0.96,
         ttsPitch: 0.9,
         ttsVoiceURI: "auto"
@@ -1719,6 +1756,11 @@
         clearKeyBtn: document.getElementById("clearKeyBtn"),
         userAddressInput: document.getElementById("userAddressInput"),
         settingsTtsToggle: document.getElementById("settingsTtsToggle"),
+        ttsEngineSelect: document.getElementById("ttsEngineSelect"),
+        geminiTtsOptions: document.getElementById("geminiTtsOptions"),
+        geminiTtsModelSelect: document.getElementById("geminiTtsModelSelect"),
+        geminiTtsVoiceSelect: document.getElementById("geminiTtsVoiceSelect"),
+        browserTtsOptions: document.getElementById("browserTtsOptions"),
         ttsVoiceSelect: document.getElementById("ttsVoiceSelect"),
         ttsRateRange: document.getElementById("ttsRateRange"),
         ttsRateVal: document.getElementById("ttsRateVal"),
@@ -1818,14 +1860,238 @@
 
       /* ---------- Speech Synthesis (TTS ru-RU) ---------- */
       let speakingFallbackTimer = null;
+      let currentAudio = null;
+      let currentAudioUrl = null;
+      let currentAudioSource = null;
+
+      function unlockAudioForIOS() {
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) {
+            if (!audioCtx) audioCtx = new Ctx();
+            if (audioCtx.state === "suspended") audioCtx.resume();
+          }
+        } catch (e) { /* ignore */ }
+      }
+
       function stopSpeaking() {
         clearTimeout(speakingFallbackTimer);
+        if (currentAudio) {
+          try { currentAudio.pause(); currentAudio.src = ""; } catch (e) { /* ignore */ }
+          currentAudio = null;
+        }
+        if (currentAudioUrl) {
+          try { URL.revokeObjectURL(currentAudioUrl); } catch (e) { /* ignore */ }
+          currentAudioUrl = null;
+        }
+        if (currentAudioSource) {
+          try { currentAudioSource.stop(); } catch (e) { /* ignore */ }
+          currentAudioSource = null;
+        }
         try {
           if ("speechSynthesis" in window) {
             window.speechSynthesis.cancel();
           }
         } catch (e) { /* ignore */ }
         if (state.orbState === "speaking") setOrbState("idle");
+      }
+
+      function cleanTextForSpeech(text) {
+        return String(text || "")
+          .replace(/^\[Офлайн-резерв[^\]]*\]\s*/i, "")
+          .replace(/```[\s\S]*?```/g, "")
+          .replace(/[*_`#~>]+/g, "")
+          .replace(/\n{2,}/g, ". ")
+          .replace(/\n/g, " ")
+          .replace(/\s{2,}/g, " ")
+          .trim()
+          .slice(0, 800);
+      }
+
+      function base64ToBytes(b64) {
+        const bin = atob(b64.replace(/\s+/g, ""));
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return bytes;
+      }
+
+      function isRiffWav(bytes) {
+        return bytes.length >= 4 &&
+          bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46;
+      }
+
+      function wrapPcmAsWav(pcmBytes, sampleRate = 24000, channels = 1, bitsPerSample = 16) {
+        const blockAlign = channels * (bitsPerSample / 8);
+        const byteRate = sampleRate * blockAlign;
+        const header = new ArrayBuffer(44);
+        const view = new DataView(header);
+        const writeStr = (off, str) => {
+          for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i));
+        };
+        writeStr(0, "RIFF");
+        view.setUint32(4, 36 + pcmBytes.length, true);
+        writeStr(8, "WAVE");
+        writeStr(12, "fmt ");
+        view.setUint32(16, 16, true);
+        view.setUint16(20, 1, true);
+        view.setUint16(22, channels, true);
+        view.setUint32(24, sampleRate, true);
+        view.setUint32(28, byteRate, true);
+        view.setUint16(32, blockAlign, true);
+        view.setUint16(34, bitsPerSample, true);
+        writeStr(36, "data");
+        view.setUint32(40, pcmBytes.length, true);
+        const wav = new Uint8Array(44 + pcmBytes.length);
+        wav.set(new Uint8Array(header), 0);
+        wav.set(pcmBytes, 44);
+        return wav;
+      }
+
+      function extractAudioBase64(data) {
+        if (!data) return null;
+        if (data.output_audio && typeof data.output_audio.data === "string") {
+          return { data: data.output_audio.data, mime: data.output_audio.mime_type || "audio/wav" };
+        }
+        if (Array.isArray(data.steps)) {
+          let found = null;
+          for (const step of data.steps) {
+            if (!step || !Array.isArray(step.content)) continue;
+            for (const part of step.content) {
+              if (part && part.type === "audio" && typeof part.data === "string") {
+                found = { data: part.data, mime: part.mime_type || "audio/wav" };
+              }
+            }
+          }
+          if (found) return found;
+        }
+        if (Array.isArray(data.candidates)) {
+          for (const c of data.candidates) {
+            const parts = c && c.content && Array.isArray(c.content.parts) ? c.content.parts : [];
+            for (const p of parts) {
+              if (p && p.inlineData && typeof p.inlineData.data === "string") {
+                return { data: p.inlineData.data, mime: p.inlineData.mimeType || "audio/wav" };
+              }
+            }
+          }
+        }
+        return null;
+      }
+
+      async function callGeminiTts(cleanText) {
+        const s = state.settings;
+        const apiKey = (s.apiKey || "").trim();
+        if (!apiKey) throw new Error("API-ключ Gemini не указан");
+        const model = s.geminiTtsModel || "gemini-3.8-flash-tts";
+        const voice = s.geminiTtsVoice || "Charon";
+        const url = "https://generativelanguage.googleapis.com/v1beta/interactions";
+        const res = await fetch(url, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-goog-api-key": apiKey
+          },
+          body: JSON.stringify({
+            model: model,
+            input: [{
+              type: "user_input",
+              content: [{
+                type: "text",
+                text: cleanText,
+                annotations: [{
+                  type: "speech_metadata",
+                  style: "спокойный, сдержанный, размеренный и слегка тёплый голос ИИ-дворецкого в духе Джарвиса, уверенный низкий баритон, без суеты и пафоса"
+                }]
+              }]
+            }],
+            response_format: { type: "audio", mime_type: "audio/wav" },
+            generation_config: {
+              speech_config: [{ voice: voice }]
+            }
+          })
+        });
+        if (!res.ok) throw new Error("TTS HTTP " + res.status);
+        const data = await res.json();
+        const extracted = extractAudioBase64(data);
+        if (!extracted || !extracted.data) throw new Error("Пустой аудио-ответ от Gemini TTS");
+        const rawBytes = base64ToBytes(extracted.data);
+        const wavBytes = isRiffWav(rawBytes) ? rawBytes : wrapPcmAsWav(rawBytes, 24000, 1, 16);
+        return wavBytes;
+      }
+
+      async function playWavBytes(wavBytes) {
+        const blob = new Blob([wavBytes], { type: "audio/wav" });
+        const url = URL.createObjectURL(blob);
+        currentAudioUrl = url;
+        const audio = new Audio(url);
+        audio.preload = "auto";
+        audio.playsInline = true;
+        currentAudio = audio;
+        setOrbState("speaking", "Голос Gemini TTS...");
+
+        return new Promise((resolve, reject) => {
+          let settled = false;
+          const finish = () => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(speakingFallbackTimer);
+            if (currentAudioUrl === url) {
+              try { URL.revokeObjectURL(url); } catch (e) { /* ignore */ }
+              currentAudioUrl = null;
+            }
+            if (currentAudio === audio) currentAudio = null;
+            if (state.orbState === "speaking") setOrbState("idle");
+            resolve();
+          };
+          audio.onended = finish;
+          audio.onerror = async () => {
+            if (settled) return;
+            // Fallback to Web Audio API decodeAudioData for strict Safari/iOS contexts
+            try {
+              const Ctx = window.AudioContext || window.webkitAudioContext;
+              if (!Ctx) throw new Error("No Web Audio");
+              if (!audioCtx) audioCtx = new Ctx();
+              if (audioCtx.state === "suspended") await audioCtx.resume();
+              const buf = await audioCtx.decodeAudioData(wavBytes.buffer.slice(0));
+              const src = audioCtx.createBufferSource();
+              src.buffer = buf;
+              src.connect(audioCtx.destination);
+              currentAudioSource = src;
+              src.onended = () => {
+                if (currentAudioSource === src) currentAudioSource = null;
+                finish();
+              };
+              src.start(0);
+            } catch (err) {
+              settled = true;
+              finish();
+              reject(err);
+            }
+          };
+          speakingFallbackTimer = setTimeout(finish, 45000);
+          audio.play().catch(async () => {
+            // Try Web Audio fallback if HTMLAudio play() is rejected
+            try {
+              const Ctx = window.AudioContext || window.webkitAudioContext;
+              if (!Ctx) throw new Error("Audio autoplay blocked");
+              if (!audioCtx) audioCtx = new Ctx();
+              if (audioCtx.state === "suspended") await audioCtx.resume();
+              const buf = await audioCtx.decodeAudioData(wavBytes.buffer.slice(0));
+              const src = audioCtx.createBufferSource();
+              src.buffer = buf;
+              src.connect(audioCtx.destination);
+              currentAudioSource = src;
+              src.onended = () => {
+                if (currentAudioSource === src) currentAudioSource = null;
+                finish();
+              };
+              src.start(0);
+            } catch (err) {
+              settled = true;
+              finish();
+              reject(err);
+            }
+          });
+        });
       }
 
       const MALE_RU_HINTS = /(pavel|павел|dmitry|dmitri|дмитрий|aleksandr|alexander|александр|yuri|yury|юрий|mikhail|михаил|maxim|maksim|максим|nikolay|николай|sergey|сергей|ivan|иван|oleg|олег|male|муж)/i;
@@ -1868,14 +2134,13 @@
         if (el.ttsVoiceSelect.value !== selected) el.ttsVoiceSelect.value = "auto";
       }
 
-      function speakText(text) {
-        if (!state.settings.ttsEnabled) return;
-        if (!("speechSynthesis" in window)) return;
-        stopSpeaking();
-        const clean = String(text || "").replace(/[#*`_~]/g, "").slice(0, 600);
-        if (!clean.trim()) return;
+      function speakWithBrowser(clean) {
+        if (!("speechSynthesis" in window)) {
+          if (state.orbState === "speaking") setOrbState("idle");
+          return;
+        }
         try {
-          const utter = new SpeechSynthesisUtterance(clean);
+          const utter = new SpeechSynthesisUtterance(clean.slice(0, 600));
           utter.lang = "ru-RU";
           utter.rate = Number(state.settings.ttsRate) || 0.96;
           utter.pitch = Number(state.settings.ttsPitch) || 0.9;
@@ -1898,6 +2163,30 @@
         } catch (e) {
           if (state.orbState === "speaking") setOrbState("idle");
         }
+      }
+
+      async function speakText(text) {
+        if (!state.settings.ttsEnabled) return;
+        stopSpeaking();
+        const clean = cleanTextForSpeech(text);
+        if (!clean) return;
+
+        const wantGemini = state.settings.ttsEngine === "gemini";
+        const hasGeminiKey = Boolean((state.settings.apiKey || "").trim()) && state.settings.provider === "gemini";
+
+        if (wantGemini && hasGeminiKey) {
+          try {
+            setOrbState("thinking", "Синтезирую голос Джарвиса...");
+            const wavBytes = await callGeminiTts(clean);
+            await playWavBytes(wavBytes);
+            return;
+          } catch (err) {
+            showToast("Gemini TTS недоступен (" + (err && err.message ? err.message : "ошибка") + "), использую встроенный голос.", "warn", 3400);
+          }
+        } else if (wantGemini && !hasGeminiKey) {
+          showToast("Для Gemini TTS нужен ключ Gemini API в «Настройках» — озвучиваю встроенным голосом.", "info", 3200);
+        }
+        speakWithBrowser(clean);
       }
 
       /* ---------- Speech Recognition (STT ru-RU) ---------- */
@@ -2333,6 +2622,12 @@
         el.apiModelInput.value = s.model || (s.provider === "gemini" ? "gemini-4-hydrogen" : "llama-3.3-70b-versatile");
         el.apiKeyInput.value = s.apiKey || "";
 
+        const ttsEngine = s.ttsEngine || "gemini";
+        el.ttsEngineSelect.value = ttsEngine;
+        el.geminiTtsOptions.style.display = ttsEngine === "gemini" ? "block" : "none";
+        el.browserTtsOptions.style.display = ttsEngine === "browser" ? "block" : "none";
+        el.geminiTtsModelSelect.value = s.geminiTtsModel || "gemini-3.8-flash-tts";
+        el.geminiTtsVoiceSelect.value = s.geminiTtsVoice || "Charon";
         el.settingsTtsToggle.checked = Boolean(s.ttsEnabled);
         el.ttsToggleBtn.classList.toggle("active", Boolean(s.ttsEnabled));
         el.ttsIconOn.style.display = s.ttsEnabled ? "block" : "none";
@@ -2429,6 +2724,21 @@
         safeWrite(STORAGE_KEYS.settings, state.settings);
       });
 
+      el.ttsEngineSelect.addEventListener("change", () => {
+        state.settings.ttsEngine = el.ttsEngineSelect.value || "gemini";
+        saveSettings();
+      });
+
+      el.geminiTtsModelSelect.addEventListener("change", () => {
+        state.settings.geminiTtsModel = el.geminiTtsModelSelect.value || "gemini-3.8-flash-tts";
+        saveSettings();
+      });
+
+      el.geminiTtsVoiceSelect.addEventListener("change", () => {
+        state.settings.geminiTtsVoice = el.geminiTtsVoiceSelect.value || "Charon";
+        saveSettings();
+      });
+
       el.ttsVoiceSelect.addEventListener("change", () => {
         state.settings.ttsVoiceURI = el.ttsVoiceSelect.value || "auto";
         saveSettings();
@@ -2447,13 +2757,10 @@
       el.ttsPitchRange.addEventListener("change", saveSettings);
 
       el.testVoiceBtn.addEventListener("click", () => {
-        if (!("speechSynthesis" in window)) {
-          showToast("Озвучка не поддерживается в этом браузере.", "warn", 3200);
-          return;
-        }
+        unlockAudioForIOS();
         const prev = state.settings.ttsEnabled;
         state.settings.ttsEnabled = true;
-        speakText(`Всегда к вашим услугам, ${getAddress()}. Системы в штатном режиме, голос откалиброван.`);
+        speakText(`Всегда к вашим услугам, ${getAddress()}. Голосовая система откалибрована и готова к работе.`);
         state.settings.ttsEnabled = prev;
       });
 
@@ -2688,6 +2995,9 @@
         return [
           "Ты — Джарвис, личный ИИ-дворецкий и стратегический ассистент.",
           `Твой характер: спокойный, собранный, рассудительный, слегка сдержанный и тонко ироничный (в духе спокойного интеллекта Джарвиса и Вижена — без пафоса, без длинных цитат из фильмов и без лишней суеты). Обращайся к пользователю «${getAddress()}» (естественно и ненавязчиво).`,
+          state.settings.ttsEnabled
+            ? `У тебя подключён живой голосовой синтез речи (${state.settings.ttsEngine === "gemini" ? "Gemini TTS" : "SpeechSynthesis"}): каждый твой ответ озвучивается пользователю вслух. Никогда не говори, что ты только текстовый или не умеешь говорить. Пиши естественно для произнесения вслух — без лишних звёздочек, решёток и громоздкого markdown.`
+            : "Отвечай лаконично и естественно, без громоздкого markdown. В этом интерфейсе доступен голосовой синтез речи (сейчас пользователь его временно выключил).",
           "Отвечай на безупречном русском языке, точно, лаконично и по делу.",
           `Текущие дата и время: ${new Date().toLocaleString("ru-RU")}.`,
           memLines.length ? "Память и предпочтения пользователя:\n" + memLines.join("\n") : "Память пользователя пока пуста.",
@@ -2948,8 +3258,8 @@
         }
 
         addMessage("assistant", reply);
-        if (state.settings.ttsEnabled && "speechSynthesis" in window) {
-          speakText(reply.replace(/^\[Офлайн-резерв[^\]]*\]\s*/i, ""));
+        if (state.settings.ttsEnabled) {
+          speakText(reply);
         } else {
           setOrbState("idle");
         }
@@ -2958,13 +3268,14 @@
       /* ---------- Assistant Event Listeners ---------- */
       el.chatForm.addEventListener("submit", (e) => {
         e.preventDefault();
+        unlockAudioForIOS();
         const val = el.chatInput.value;
         el.chatInput.value = "";
         handleUserMessage(val);
       });
 
-      el.orbBtn.addEventListener("click", toggleListening);
-      el.micBtn.addEventListener("click", toggleListening);
+      el.orbBtn.addEventListener("click", () => { unlockAudioForIOS(); toggleListening(); });
+      el.micBtn.addEventListener("click", () => { unlockAudioForIOS(); toggleListening(); });
 
       document.querySelectorAll(".chip-btn").forEach(btn => {
         btn.addEventListener("click", () => {
