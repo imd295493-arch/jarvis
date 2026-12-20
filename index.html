@@ -1418,7 +1418,11 @@
             <div class="form-grid" style="margin-bottom:10px;">
               <div class="form-row" style="margin-bottom:0;">
                 <label class="field-label" for="apiModelInput">Модель</label>
-                <input id="apiModelInput" class="input" type="text" placeholder="gemini-4-hydrogen" />
+                <input id="apiModelInput" class="input" type="text" list="geminiModelPresets" placeholder="gemini-3.5-flash-lite" />
+                <datalist id="geminiModelPresets">
+                  <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (быстрая, больше квоты)</option>
+                  <option value="gemini-4-hydrogen">gemini-4-hydrogen</option>
+                </datalist>
               </div>
               <div class="form-row" style="margin-bottom:0;">
                 <label class="field-label" for="apiKeyInput">API-ключ</label>
@@ -1456,7 +1460,7 @@
           <div class="form-row">
             <label class="field-label" for="ttsEngineSelect">Движок озвучки</label>
             <select id="ttsEngineSelect" class="select">
-              <option value="gemini">Gemini TTS — как в кино (gemini-3.8-flash-tts)</option>
+              <option value="gemini">Gemini TTS — как в кино (gemini-3.8-flash-lite-tts)</option>
               <option value="browser">Встроенный голос браузера (SpeechSynthesis)</option>
             </select>
           </div>
@@ -1465,8 +1469,8 @@
               <div class="form-row" style="margin-bottom:0;">
                 <label class="field-label" for="geminiTtsModelSelect">Модель Gemini TTS</label>
                 <select id="geminiTtsModelSelect" class="select">
+                  <option value="gemini-3.8-flash-lite-tts">gemini-3.8-flash-lite-tts (быстрее, LTE)</option>
                   <option value="gemini-3.8-flash-tts">gemini-3.8-flash-tts (макс. качество)</option>
-                  <option value="gemini-3.8-flash-lite-tts">gemini-3.8-flash-lite-tts (быстрее)</option>
                 </select>
               </div>
               <div class="form-row" style="margin-bottom:0;">
@@ -1642,12 +1646,12 @@
         mode: "offline", // "offline" | "ai"
         provider: "gemini", // "gemini" | "openai"
         endpoint: "https://api.groq.com/openai/v1/chat/completions",
-        model: "gemini-4-hydrogen",
+        model: "gemini-3.5-flash-lite",
         apiKey: "",
         userAddress: "сэр",
         ttsEnabled: true,
         ttsEngine: "gemini",
-        geminiTtsModel: "gemini-3.8-flash-tts",
+        geminiTtsModel: "gemini-3.8-flash-lite-tts",
         geminiTtsVoice: "Charon",
         ttsRate: 0.96,
         ttsPitch: 0.9,
@@ -1697,7 +1701,7 @@
       };
 
       if (state.settings.provider === "gemini" && state.settings.model === "gemini-2.0-flash") {
-        state.settings.model = "gemini-4-hydrogen";
+        state.settings.model = "gemini-3.5-flash-lite";
         safeWrite(STORAGE_KEYS.settings, state.settings);
       }
       if (!Array.isArray(state.messages) || state.messages.length === 0) {
@@ -1977,11 +1981,23 @@
         return null;
       }
 
+      async function formatHttpApiError(res, prefix) {
+        let detail = "";
+        try {
+          const errJson = await res.json();
+          const msg = errJson && errJson.error && errJson.error.message
+            ? String(errJson.error.message)
+            : (errJson && errJson.message ? String(errJson.message) : "");
+          if (msg) detail = msg.replace(/\s+/g, " ").trim().slice(0, 220);
+        } catch (e) { /* non-JSON body */ }
+        return (prefix ? prefix + " " : "") + "HTTP " + res.status + (detail ? ": " + detail : "");
+      }
+
       async function callGeminiTts(cleanText) {
         const s = state.settings;
         const apiKey = (s.apiKey || "").trim();
         if (!apiKey) throw new Error("API-ключ Gemini не указан");
-        const model = s.geminiTtsModel || "gemini-3.8-flash-tts";
+        const model = (s.geminiTtsModel || "gemini-3.8-flash-lite-tts").trim();
         const voice = s.geminiTtsVoice || "Charon";
         const url = "https://generativelanguage.googleapis.com/v1beta/interactions";
         const res = await fetch(url, {
@@ -2009,7 +2025,7 @@
             }
           })
         });
-        if (!res.ok) throw new Error("TTS HTTP " + res.status);
+        if (!res.ok) throw new Error(await formatHttpApiError(res, "TTS"));
         const data = await res.json();
         const extracted = extractAudioBase64(data);
         if (!extracted || !extracted.data) throw new Error("Пустой аудио-ответ от Gemini TTS");
@@ -2181,7 +2197,7 @@
             await playWavBytes(wavBytes);
             return;
           } catch (err) {
-            showToast("Gemini TTS недоступен (" + (err && err.message ? err.message : "ошибка") + "), использую встроенный голос.", "warn", 3400);
+            showToast("Gemini TTS недоступен (" + (err && err.message ? err.message : "ошибка") + "), использую встроенный голос.", "warn", 6800);
           }
         } else if (wantGemini && !hasGeminiKey) {
           showToast("Для Gemini TTS нужен ключ Gemini API в «Настройках» — озвучиваю встроенным голосом.", "info", 3200);
@@ -2619,14 +2635,14 @@
         el.apiProviderSelect.value = s.provider || "gemini";
         el.apiEndpointRow.style.display = s.provider === "openai" ? "flex" : "none";
         el.apiEndpointInput.value = s.endpoint || "";
-        el.apiModelInput.value = s.model || (s.provider === "gemini" ? "gemini-4-hydrogen" : "llama-3.3-70b-versatile");
+        el.apiModelInput.value = s.model || (s.provider === "gemini" ? "gemini-3.5-flash-lite" : "llama-3.3-70b-versatile");
         el.apiKeyInput.value = s.apiKey || "";
 
         const ttsEngine = s.ttsEngine || "gemini";
         el.ttsEngineSelect.value = ttsEngine;
         el.geminiTtsOptions.style.display = ttsEngine === "gemini" ? "block" : "none";
         el.browserTtsOptions.style.display = ttsEngine === "browser" ? "block" : "none";
-        el.geminiTtsModelSelect.value = s.geminiTtsModel || "gemini-3.8-flash-tts";
+        el.geminiTtsModelSelect.value = s.geminiTtsModel || "gemini-3.8-flash-lite-tts";
         el.geminiTtsVoiceSelect.value = s.geminiTtsVoice || "Charon";
         el.settingsTtsToggle.checked = Boolean(s.ttsEnabled);
         el.ttsToggleBtn.classList.toggle("active", Boolean(s.ttsEnabled));
@@ -2660,7 +2676,7 @@
         const p = el.apiProviderSelect.value;
         el.apiEndpointRow.style.display = p === "openai" ? "flex" : "none";
         if (p === "gemini") {
-          el.apiModelInput.value = "gemini-4-hydrogen";
+          el.apiModelInput.value = "gemini-3.5-flash-lite";
         } else {
           if (!el.apiEndpointInput.value) el.apiEndpointInput.value = "https://api.groq.com/openai/v1/chat/completions";
           el.apiModelInput.value = "llama-3.3-70b-versatile";
@@ -2674,7 +2690,7 @@
       el.saveAiBtn.addEventListener("click", () => {
         state.settings.provider = el.apiProviderSelect.value;
         state.settings.endpoint = el.apiEndpointInput.value.trim();
-        state.settings.model = el.apiModelInput.value.trim() || (state.settings.provider === "gemini" ? "gemini-4-hydrogen" : "llama-3.3-70b-versatile");
+        state.settings.model = el.apiModelInput.value.trim() || (state.settings.provider === "gemini" ? "gemini-3.5-flash-lite" : "llama-3.3-70b-versatile");
         state.settings.apiKey = el.apiKeyInput.value.trim();
         saveSettings();
         showToast("Настройки ИИ сохранены в браузере", "success", 2500);
@@ -2695,15 +2711,15 @@
         }
         state.settings.provider = el.apiProviderSelect.value;
         state.settings.endpoint = el.apiEndpointInput.value.trim();
-        state.settings.model = el.apiModelInput.value.trim();
-        state.settings.apiKey = key;
+        state.settings.model = el.apiModelInput.value.trim() || (state.settings.provider === "gemini" ? "gemini-3.5-flash-lite" : "llama-3.3-70b-versatile");
+        state.settings.apiKey = key.trim();
         saveSettings();
         showToast("Проверяю подключение к API...", "info", 2000);
         try {
           const reply = await callExternalAI("Ответь одним коротким предложением: связь с Джарвисом установлена.");
           showToast("Подключение успешно! Ответ: " + reply.slice(0, 60), "success", 4200);
         } catch (err) {
-          showToast("Не удалось подключиться: " + (err && err.message ? err.message : "ошибка сети"), "error", 4800);
+          showToast("Не удалось подключиться: " + (err && err.message ? err.message : "ошибка сети"), "error", 7200);
         }
       });
 
@@ -2730,7 +2746,7 @@
       });
 
       el.geminiTtsModelSelect.addEventListener("change", () => {
-        state.settings.geminiTtsModel = el.geminiTtsModelSelect.value || "gemini-3.8-flash-tts";
+        state.settings.geminiTtsModel = (el.geminiTtsModelSelect.value || "gemini-3.8-flash-lite-tts").trim();
         saveSettings();
       });
 
@@ -3008,21 +3024,32 @@
       /* ---------- External AI API Call ---------- */
       async function callExternalAI(userText) {
         const s = state.settings;
-        if (!s.apiKey) throw new Error("API-ключ не задан");
+        const apiKey = (s.apiKey || "").trim();
+        if (!apiKey) throw new Error("API-ключ не задан");
+        const cleanUserText = String(userText || "").trim();
+        if (!cleanUserText) throw new Error("Пустой текст запроса");
         const sysPrompt = buildSystemPrompt();
 
         if (s.provider === "gemini") {
-          const model = encodeURIComponent(s.model || "gemini-4-hydrogen");
-          const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(s.apiKey)}`;
+          const rawModel = (s.model || "").trim() || "gemini-3.5-flash-lite";
+          const model = encodeURIComponent(rawModel);
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+          // Ensure contents never ends with a model turn, never sends empty parts,
+          // and omits deprecated/unsupported generationConfig sampling parameters.
+          const contents = [{ role: "user", parts: [{ text: cleanUserText }] }]
+            .filter(m => m && Array.isArray(m.parts) && m.parts.length > 0 && m.parts.every(p => typeof p.text === "string" && p.text.trim().length > 0));
+          while (contents.length > 0 && contents[contents.length - 1].role === "model") {
+            contents.pop();
+          }
           const res = await fetch(url, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               systemInstruction: { parts: [{ text: sysPrompt }] },
-              contents: [{ role: "user", parts: [{ text: userText }] }]
+              contents: contents
             })
           });
-          if (!res.ok) throw new Error("HTTP " + res.status);
+          if (!res.ok) throw new Error(await formatHttpApiError(res, ""));
           const data = await res.json();
           const text = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts
             ? data.candidates[0].content.parts.map(p => p.text || "").join("").trim()
@@ -3030,22 +3057,23 @@
           if (!text) throw new Error("Пустой ответ от Gemini API");
           return text;
         } else {
-          const url = s.endpoint || "https://api.groq.com/openai/v1/chat/completions";
+          const url = (s.endpoint || "").trim() || "https://api.groq.com/openai/v1/chat/completions";
+          const rawModel = (s.model || "").trim() || "llama-3.3-70b-versatile";
           const res = await fetch(url, {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
-              "Authorization": "Bearer " + s.apiKey
+              "Authorization": "Bearer " + apiKey
             },
             body: JSON.stringify({
-              model: s.model || "llama-3.3-70b-versatile",
+              model: rawModel,
               messages: [
                 { role: "system", content: sysPrompt },
-                { role: "user", content: userText }
+                { role: "user", content: cleanUserText }
               ]
             })
           });
-          if (!res.ok) throw new Error("HTTP " + res.status);
+          if (!res.ok) throw new Error(await formatHttpApiError(res, ""));
           const data = await res.json();
           const text = data && data.choices && data.choices[0] && data.choices[0].message
             ? String(data.choices[0].message.content || "").trim()
