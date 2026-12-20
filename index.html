@@ -1,12 +1,16 @@
 
+index.html
+
+
+
 <!DOCTYPE html>
 <html lang="ru" data-theme="cyan">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#010409" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
   <meta name="apple-mobile-web-app-title" content="J.A.R.V.I.S" />
   <meta name="description" content="Джарвис — кинематографический голографический HUD-ассистент в стиле Iron Man (PWA)" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23010409'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%2300f0ff' stroke-width='2.5' stroke-dasharray='14 7'/%3E%3Ccircle cx='32' cy='32' r='11' fill='%2300f0ff' fill-opacity='0.22' stroke='%2300f0ff' stroke-width='1.5'/%3E%3Ccircle cx='32' cy='32' r='4' fill='%23ffffff'/%3E%3C/svg%3E" />
@@ -128,18 +132,19 @@
     .cb-br { bottom: 8px; right: 8px; border-bottom: 2px solid; border-right: 2px solid; }
     /* --- Top Telemetry Strip --- */
     .topbar {
-      height: var(--topbar-h);
-      padding: 0 18px;
-      padding-top: env(safe-area-inset-top, 0px);
+      min-height: calc(var(--topbar-h) + max(env(safe-area-inset-top, 0px), 14px));
+      padding: max(env(safe-area-inset-top, 0px), 14px) 16px 8px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       border-bottom: 1px solid var(--border);
-      background: linear-gradient(180deg, var(--panel-bg-strong), rgba(1, 4, 9, 0.55));
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      background: rgba(1, 5, 11, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       flex-shrink: 0;
-      gap: 12px;
+      gap: 10px;
+      position: relative;
+      z-index: 15;
     }
     .tb-left {
       display: flex;
@@ -502,14 +507,17 @@
       font-family: var(--font-mono);
       font-size: 10.5px;
       font-weight: 700;
-      letter-spacing: 0.26em;
+      letter-spacing: 0.24em;
       text-transform: uppercase;
       color: var(--accent-soft);
-      text-shadow: 0 0 12px var(--accent);
-      background: rgba(1, 4, 9, 0.52);
-      padding: 2px 8px;
-      border-top: 1px solid var(--border);
-      border-bottom: 1px solid var(--border);
+      text-shadow: 0 0 10px var(--accent);
+      background: rgba(1, 5, 12, 0.86);
+      padding: 4px 12px;
+      border: 1px solid var(--border-hi);
+      border-radius: 999px;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      box-shadow: 0 0 16px rgba(0, 0, 0, 0.78), 0 0 10px rgba(var(--accent-rgb), 0.22);
     }
     .core-sub {
       font-family: var(--font-mono);
@@ -582,6 +590,9 @@
       clip-path: var(--chamfer-sm);
       overflow: hidden;
     }
+    .console-wrap.collapsed { flex: 0 0 auto; min-height: 0; }
+    .console-wrap.collapsed .console-stream { display: none; }
+    .console-wrap.collapsed .console-bar { border-bottom: none; }
     .console-bar {
       display: flex;
       align-items: center;
@@ -594,7 +605,64 @@
       color: var(--text-dim);
       text-transform: uppercase;
       flex-shrink: 0;
+      gap: 8px;
     }
+    .console-bar-right { display: inline-flex; align-items: center; gap: 8px; }
+    .console-toggle-btn {
+      background: rgba(var(--accent-rgb), 0.08);
+      border: 1px solid rgba(var(--accent-rgb), 0.26);
+      color: var(--accent-soft);
+      font-family: var(--font-mono);
+      font-size: 9px;
+      letter-spacing: 0.1em;
+      padding: 2px 7px;
+      cursor: pointer;
+      text-transform: uppercase;
+      clip-path: var(--chamfer-sm);
+    }
+    .console-toggle-btn:hover { border-color: var(--accent); color: #fff; }
+    .uni-row {
+      border-left-color: var(--warn);
+      background: rgba(255, 190, 46, 0.06);
+    }
+    .hc-row.uni {
+      border-left-color: var(--warn);
+      background: rgba(255, 190, 46, 0.07);
+    }
+    .mini-item.uni {
+      border-left-color: var(--warn);
+      background: rgba(255, 190, 46, 0.06);
+    }
+    .uni-badge {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 1px 6px;
+      margin-right: 6px;
+      border: 1px solid rgba(255, 190, 46, 0.5);
+      background: rgba(255, 190, 46, 0.12);
+      color: #ffe299;
+      vertical-align: middle;
+    }
+    .ruz-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .ruz-meta {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+    .ruz-meta.warn { color: #ffe299; }
+    .ruz-meta.ok { color: var(--ok); }
+    a.btn-link { text-decoration: none; display: inline-flex; align-items: center; }
     .console-stream {
       flex: 1;
       overflow-y: auto;
@@ -894,10 +962,12 @@
     /* Mobile bottom nav (hidden on desktop) */
     .mobile-nav {
       display: none;
-      height: calc(var(--bottomnav-h) + env(safe-area-inset-bottom, 0px));
-      padding: 4px 6px calc(4px + env(safe-area-inset-bottom, 0px));
+      height: calc(var(--bottomnav-h) + max(env(safe-area-inset-bottom, 0px), 8px));
+      padding: 5px 6px max(env(safe-area-inset-bottom, 0px), 8px);
       border-top: 1px solid var(--border);
-      background: var(--panel-bg-strong);
+      background: rgba(1, 5, 11, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       grid-template-columns: repeat(4, 1fr);
       gap: 4px;
       flex-shrink: 0;
@@ -924,7 +994,7 @@
     /* Toast & Modal */
     .toast-wrap {
       position: fixed;
-      top: calc(var(--topbar-h) + 10px);
+      top: calc(var(--topbar-h) + max(env(safe-area-inset-top, 0px), 14px) + 12px);
       left: 50%; transform: translateX(-50%);
       z-index: 90;
       display: flex; flex-direction: column; gap: 6px;
@@ -1058,7 +1128,7 @@
                 <div id="hudStateText" class="core-state-pill">ОЖИДАНИЕ</div>
               </div>
             </button>
-            <div id="hudStateSub" class="core-sub">Коснитесь реактора для голосового канала</div>
+            <div id="hudStateSub" class="core-sub">Коснитесь для голоса</div>
           </div>
           <!-- Mobile-only quick actions -->
           <div class="mobile-pills">
@@ -1075,10 +1145,13 @@
             <div id="readoutText" class="readout-text">Всегда к вашим услугам, сэр. Системы в штатном режиме.</div>
           </div>
           <!-- Compact Scrollable Console Log -->
-          <div class="console-wrap">
+          <div id="consoleWrap" class="console-wrap">
             <div class="console-bar">
               <span>ЖУРНАЛ ОПЕРАЦИЙ</span>
-              <span id="consoleCount">0 ЗАП.</span>
+              <div class="console-bar-right">
+                <span id="consoleCount">0 ЗАП.</span>
+                <button id="toggleConsoleBtn" class="console-toggle-btn" type="button">Скрыть</button>
+              </div>
             </div>
             <div id="chatStream" class="console-stream"></div>
           </div>
@@ -1128,6 +1201,16 @@
           <div class="page-head">
             <h2 class="page-title">Расписание <span id="tasksCountBadge" class="tb-badge">0</span></h2>
             <button id="notifyPermBtn" class="btn btn-sm btn-ghost" type="button">Уведомления</button>
+          </div>
+          <div class="holo-box" style="margin-bottom:14px;">
+            <div class="hb-head"><span>Расписание вуза (РУЗ) · МГТУ ГА</span><span id="ruzSchedBadge">МС221</span></div>
+            <div id="ruzSchedStatus" class="ruz-meta">Пары не загружены. Нажмите «Обновить» или импортируйте .ics из РУЗ.</div>
+            <div class="btn-row" style="margin-top:8px;">
+              <button id="ruzSchedSyncBtn" class="btn btn-primary btn-sm" type="button">Обновить с ruz.mstuca.ru</button>
+              <button id="ruzSchedIcsBtn" class="btn btn-sm" type="button">Импорт .ics (Экспорт из РУЗ)</button>
+              <a class="btn btn-ghost btn-sm btn-link" href="https://ruz.mstuca.ru" target="_blank" rel="noopener noreferrer">Открыть РУЗ ↗</a>
+              <button id="ruzSchedClearBtn" class="btn btn-danger btn-sm" type="button" style="display:none;">Очистить</button>
+            </div>
           </div>
           <form id="taskForm" class="holo-box" style="margin-bottom:14px;">
             <div class="hb-head"><span>Новая запись</span><span>ADD</span></div>
@@ -1234,6 +1317,17 @@
               <button id="testVoiceBtn" class="btn btn-sm" type="button">Проверить голос</button>
             </div>
             <div class="holo-box">
+              <div class="hb-head"><span>Расписание вуза (РУЗ)</span><span>МГТУ ГА</span></div>
+              <div class="field"><label for="ruzGroupInput">Группа</label><input id="ruzGroupInput" class="input" type="text" placeholder="МС221" maxlength="20" /></div>
+              <div id="ruzStatusNote" class="note">Прямой запрос к <code>ruz.mstuca.ru</code> или импорт файла <code>.ics</code> (кнопка «Экспорт» на сайте РУЗ).</div>
+              <div class="btn-row">
+                <button id="ruzSyncBtn" class="btn btn-primary btn-sm" type="button">Обновить с ruz.mstuca.ru</button>
+                <button id="ruzIcsBtn" class="btn btn-sm" type="button">Импорт .ics</button>
+                <a class="btn btn-ghost btn-sm btn-link" href="https://ruz.mstuca.ru" target="_blank" rel="noopener noreferrer">Открыть РУЗ ↗</a>
+              </div>
+              <input id="ruzIcsFile" type="file" accept=".ics,text/calendar" style="display:none" />
+            </div>
+            <div class="holo-box">
               <div class="hb-head"><span>Установка PWA и сброс</span><span>DEV</span></div>
               <div style="font-size:12.5px;color:var(--text-muted);line-height:1.5;margin-bottom:12px;">
                 <strong style="color:var(--text);">iPhone Safari:</strong> «Поделиться» → <em>«На экран «Домой»»</em>.<br />
@@ -1278,7 +1372,7 @@
         document.head.appendChild(link);
       } catch (e) {}
       /* ---------- Safe Storage & Utilities ---------- */
-      const KEYS = { messages: "jarvis_ru_messages_v1", tasks: "jarvis_ru_tasks_v1", memory: "jarvis_ru_memory_v1", settings: "jarvis_ru_settings_v1" };
+      const KEYS = { messages: "jarvis_ru_messages_v1", tasks: "jarvis_ru_tasks_v1", memory: "jarvis_ru_memory_v1", settings: "jarvis_ru_settings_v1", uniClasses: "jarvis_ru_ruz_classes_v1" };
       const readLS = (k, fb) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch (e) { return fb; } };
       const writeLS = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
       const esc = s => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
@@ -1290,7 +1384,7 @@
         endpoint: "https://api.groq.com/openai/v1/chat/completions",
         model: "gemini-3.5-flash-lite", apiKey: "", userAddress: "сэр", weatherCity: "",
         ttsEnabled: true, ttsEngine: "gemini", geminiTtsModel: "gemini-3.8-flash-lite-tts",
-        geminiTtsVoice: "Charon", ttsRate: 0.96, ttsPitch: 0.9, ttsVoiceURI: "auto"
+        geminiTtsVoice: "Charon", ttsRate: 0.96, ttsPitch: 0.9, ttsVoiceURI: "auto", ruzGroup: "МС221"
       };
       const DEFAULT_MEMORY = [
         { id: "m_style_1", category: "style", title: "Тон общения", content: "Спокойный, лаконичный, сдержанно-вежливый стиль дворецкого ИИ." },
@@ -1304,12 +1398,14 @@
       const rawMessages = readLS(KEYS.messages, null);
       const rawTasks = readLS(KEYS.tasks, null);
       const rawMemory = readLS(KEYS.memory, null);
+      const rawUni = readLS(KEYS.uniClasses, null);
       const state = {
         messages: Array.isArray(rawMessages) ? rawMessages.filter(m => m && typeof m === "object") : [],
         tasks: Array.isArray(rawTasks) ? rawTasks.filter(t => t && typeof t === "object" && typeof t.title === "string") : [],
         memory: Array.isArray(rawMemory) ? rawMemory.filter(m => m && typeof m === "object" && typeof m.content === "string") : null,
+        uniClasses: Array.isArray(rawUni) ? rawUni.filter(c => c && typeof c === "object" && typeof c.title === "string" && typeof c.date === "string") : [],
         settings: Object.assign({}, DEFAULT_SETTINGS, (rawSettings && typeof rawSettings === "object" && !Array.isArray(rawSettings)) ? rawSettings : {}),
-        taskFilter: "all", memFilter: "all", orbState: "idle", timers: [], pendingImage: null, weather: null
+        taskFilter: "all", memFilter: "all", orbState: "idle", timers: [], pendingImage: null, weather: null, consoleCollapsed: false
       };
       if (state.settings.provider === "gemini" && state.settings.model === "gemini-2.0-flash") {
         state.settings.model = "gemini-3.5-flash-lite";
@@ -1333,7 +1429,9 @@
         reactorBtn: $("reactorBtn"), reactorCanvas: $("reactorCanvas"), hudStateText: $("hudStateText"), hudStateSub: $("hudStateSub"),
         pillBriefing: $("pillBriefing"), pillSchedule: $("pillSchedule"), pillCamera: $("pillCamera"),
         readoutTime: $("readoutTime"), readoutText: $("readoutText"),
-        consoleCount: $("consoleCount"), chatStream: $("chatStream"),
+        consoleWrap: $("consoleWrap"), consoleCount: $("consoleCount"), toggleConsoleBtn: $("toggleConsoleBtn"), chatStream: $("chatStream"),
+        ruzSchedBadge: $("ruzSchedBadge"), ruzSchedStatus: $("ruzSchedStatus"), ruzSchedSyncBtn: $("ruzSchedSyncBtn"), ruzSchedIcsBtn: $("ruzSchedIcsBtn"), ruzSchedClearBtn: $("ruzSchedClearBtn"),
+        ruzGroupInput: $("ruzGroupInput"), ruzStatusNote: $("ruzStatusNote"), ruzSyncBtn: $("ruzSyncBtn"), ruzIcsBtn: $("ruzIcsBtn"), ruzIcsFile: $("ruzIcsFile"),
         imgPreviewBar: $("imgPreviewBar"), imgPreviewThumb: $("imgPreviewThumb"), imgPreviewMeta: $("imgPreviewMeta"), imgPreviewRemove: $("imgPreviewRemove"),
         cameraInput: $("cameraInput"), chatForm: $("chatForm"), micBtn: $("micBtn"), camBtn: $("camBtn"), chatInput: $("chatInput"),
         taskForm: $("taskForm"), taskTitleInput: $("taskTitleInput"), taskDueInput: $("taskDueInput"), taskRemindInput: $("taskRemindInput"),
@@ -1572,7 +1670,7 @@
         if (el.hudStateText) el.hudStateText.textContent = STATE_LABELS[s] || "ОЖИДАНИЕ";
         if (el.hudStateSub) {
           if (typeof sub === "string") el.hudStateSub.textContent = sub;
-          else if (s === "idle") el.hudStateSub.textContent = "Коснитесь реактора для голосового канала";
+          else if (s === "idle") el.hudStateSub.textContent = "Коснитесь для голоса";
         }
         if (el.micBtn) el.micBtn.classList.toggle("recording", s === "listening");
       }
@@ -1876,6 +1974,197 @@
       function deleteTask(id) {
         state.tasks = state.tasks.filter(x => x.id !== id); writeLS(KEYS.tasks, state.tasks); renderTasks();
       }
+      /* ---------- МГТУ ГА (ruz.mstuca.ru) Schedule & ICS Parser ---------- */
+      function fmtRuzDate(d) {
+        return `${d.getFullYear()}.${pad2(d.getMonth() + 1)}.${pad2(d.getDate())}`;
+      }
+      function getRuzGroup() {
+        return ((state.settings.ruzGroup || "МС221").trim() || "МС221");
+      }
+      function setRuzStatus(msg, tone = "") {
+        if (el.ruzSchedBadge) el.ruzSchedBadge.textContent = getRuzGroup();
+        if (el.ruzSchedStatus) {
+          el.ruzSchedStatus.textContent = msg;
+          el.ruzSchedStatus.className = "ruz-meta" + (tone ? " " + tone : "");
+        }
+        if (el.ruzStatusNote) {
+          el.ruzStatusNote.textContent = msg;
+          el.ruzStatusNote.className = "note" + (tone === "warn" ? " warn" : "");
+        }
+        if (el.ruzSchedClearBtn) el.ruzSchedClearBtn.style.display = state.uniClasses.length ? "inline-flex" : "none";
+      }
+      function updateRuzSummaryUi() {
+        if (el.ruzSchedBadge) el.ruzSchedBadge.textContent = getRuzGroup();
+        if (el.ruzSchedClearBtn) el.ruzSchedClearBtn.style.display = state.uniClasses.length ? "inline-flex" : "none";
+        if (state.uniClasses.length) {
+          const todayS = toLocalDateStr(new Date());
+          const upcoming = state.uniClasses.filter(c => c.date >= todayS).length;
+          setRuzStatus(`Загружено пар: ${state.uniClasses.length} (актуальных: ${upcoming}) · группа ${getRuzGroup()}.`, "ok");
+        } else {
+          setRuzStatus(`Пары для ${getRuzGroup()} не загружены. Нажмите «Обновить» или импортируйте .ics.`, "");
+        }
+      }
+      function unescapeIcs(s) {
+        return String(s || "").replace(/\\n/gi, " ").replace(/\\,/g, ",").replace(/\\;/g, ";").replace(/\\\\/g, "\\").trim();
+      }
+      function parseIcsDateVal(raw) {
+        const v = String(raw || "").trim();
+        const mFull = v.match(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})(Z)?$/i);
+        if (mFull) {
+          const yr = Number(mFull[1]), mo = Number(mFull[2]) - 1, dy = Number(mFull[3]);
+          const hh = Number(mFull[4]), mm = Number(mFull[5]), ss = Number(mFull[6]);
+          const dt = mFull[7] ? new Date(Date.UTC(yr, mo, dy, hh, mm, ss)) : new Date(yr, mo, dy, hh, mm, ss);
+          return { date: toLocalDateStr(dt), time: `${pad2(dt.getHours())}:${pad2(dt.getMinutes())}` };
+        }
+        const mDay = v.match(/^(\d{4})(\d{2})(\d{2})$/);
+        if (mDay) return { date: `${mDay[1]}-${mDay[2]}-${mDay[3]}`, time: "09:00" };
+        return null;
+      }
+      function parseIcsSchedule(icsText) {
+        const unfolded = String(icsText || "").replace(/\r\n[ \t]/g, "").replace(/\n[ \t]/g, "").replace(/\r\n/g, "\n");
+        const blocks = unfolded.split(/BEGIN:VEVENT/i).slice(1);
+        const out = [];
+        for (const blk of blocks) {
+          const body = blk.split(/END:VEVENT/i)[0] || "";
+          const fields = {};
+          for (const line of body.split("\n")) {
+            const idx = line.indexOf(":");
+            if (idx < 0) continue;
+            const key = line.slice(0, idx).split(";")[0].trim().toUpperCase();
+            const val = line.slice(idx + 1).trim();
+            if (key && !fields[key]) fields[key] = val;
+          }
+          const st = parseIcsDateVal(fields.DTSTART);
+          if (!st) continue;
+          const en = parseIcsDateVal(fields.DTEND);
+          const title = unescapeIcs(fields.SUMMARY) || "Занятие";
+          const room = unescapeIcs(fields.LOCATION);
+          const desc = unescapeIcs(fields.DESCRIPTION);
+          out.push({
+            id: "ruz_" + uid(),
+            isUni: true,
+            date: st.date,
+            startTime: st.time,
+            endTime: en ? en.time : "",
+            due: `${st.date}T${st.time}`,
+            title,
+            room,
+            teacher: desc.slice(0, 90),
+            group: getRuzGroup(),
+            source: "ics"
+          });
+        }
+        out.sort((a, b) => (a.date + a.startTime).localeCompare(b.date + b.startTime));
+        return out;
+      }
+      async function syncRuzSchedule() {
+        const group = getRuzGroup();
+        setRuzStatus(`Запрашиваю расписание ${group} с ruz.mstuca.ru...`, "");
+        try {
+          const sr = await fetch(`https://ruz.mstuca.ru/api/search?term=${encodeURIComponent(group)}&type=group`);
+          if (!sr.ok) throw new Error(`HTTP ${sr.status}`);
+          const sdata = await sr.json();
+          const list = Array.isArray(sdata) ? sdata : [];
+          if (!list.length) {
+            setRuzStatus(`Группа «${group}» не найдена на ruz.mstuca.ru.`, "warn");
+            showToast(`Группа ${group} не найдена`, "warn", 3200);
+            return;
+          }
+          const match = list.find(g => String(g.label || "").trim().toLowerCase() === group.toLowerCase()) || list[0];
+          const groupId = match.id;
+          const start = new Date(); start.setDate(start.getDate() - 1);
+          const finish = new Date(); finish.setDate(finish.getDate() + 21);
+          const schUrl = `https://ruz.mstuca.ru/api/schedule/group/${encodeURIComponent(groupId)}?start=${fmtRuzDate(start)}&finish=${fmtRuzDate(finish)}&lng=1`;
+          const r = await fetch(schUrl);
+          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+          const lessons = await r.json();
+          if (!Array.isArray(lessons)) throw new Error("Неверный формат ответа");
+          state.uniClasses = lessons.map(l => {
+            const rawDate = String(l.date || "").replace(/\./g, "-").slice(0, 10);
+            const st = String(l.beginLesson || "09:00").slice(0, 5);
+            const en = String(l.endLesson || "").slice(0, 5);
+            const room = [l.auditorium, l.building].filter(Boolean).join(" ").trim();
+            return {
+              id: "ruz_" + uid(),
+              isUni: true,
+              date: rawDate,
+              startTime: st,
+              endTime: en,
+              due: rawDate ? `${rawDate}T${st}` : "",
+              title: String(l.discipline || "Занятие").trim(),
+              kind: String(l.kindOfWork || "").trim(),
+              room,
+              teacher: String(l.lecturer || l.lecturer_title || "").trim(),
+              group: String(l.group || match.label || group).trim(),
+              source: "api"
+            };
+          }).filter(c => c.date).sort((a, b) => (a.date + a.startTime).localeCompare(b.date + b.startTime));
+          writeLS(KEYS.uniClasses, state.uniClasses);
+          updateRuzSummaryUi();
+          renderTasks();
+          showToast(`Загружено пар: ${state.uniClasses.length} (${match.label || group})`, "success", 3200);
+        } catch (err) {
+          setRuzStatus("Браузер заблокировал прямой запрос к РУЗ — используйте кнопку ниже для импорта .ics", "warn");
+          showToast("CORS блокировка РУЗ — импортируйте .ics", "warn", 4200);
+        }
+      }
+      function getUniClassesForScope(scope) {
+        const now = new Date(), todayStr = toLocalDateStr(now);
+        const tom = new Date(now.getTime()); tom.setDate(tom.getDate() + 1); const tomStr = toLocalDateStr(tom);
+        const wEnd = new Date(now.getTime()); wEnd.setDate(wEnd.getDate() + 7); const wEndStr = toLocalDateStr(wEnd);
+        return state.uniClasses.filter(c => {
+          if (scope === "today") return c.date === todayStr;
+          if (scope === "tomorrow") return c.date === tomStr;
+          if (scope === "week") return c.date >= todayStr && c.date <= wEndStr;
+          return true;
+        }).sort((a, b) => (a.date + a.startTime).localeCompare(b.date + b.startTime));
+      }
+      function getMergedScheduleForScope(scope) {
+        const tasks = getTasksForScope(scope).map(t => ({
+          isUni: false, done: t.done, due: t.due || "", date: t.due ? t.due.slice(0, 10) : "",
+          timeLabel: fmtTimeOnly(t.due), title: t.title, meta: ""
+        }));
+        const unis = getUniClassesForScope(scope).map(c => ({
+          isUni: true, done: false, due: c.due || `${c.date}T${c.startTime}`, date: c.date,
+          timeLabel: c.endTime ? `${c.startTime}–${c.endTime}` : c.startTime,
+          title: c.title,
+          meta: [c.room, c.teacher].filter(Boolean).join(" · ")
+        }));
+        return tasks.concat(unis).sort((a, b) => (a.due || "9999").localeCompare(b.due || "9999"));
+      }
+      if (el.ruzSchedSyncBtn) el.ruzSchedSyncBtn.addEventListener("click", syncRuzSchedule);
+      if (el.ruzSyncBtn) el.ruzSyncBtn.addEventListener("click", syncRuzSchedule);
+      if (el.ruzSchedIcsBtn) el.ruzSchedIcsBtn.addEventListener("click", () => { if (el.ruzIcsFile) el.ruzIcsFile.click(); });
+      if (el.ruzIcsBtn) el.ruzIcsBtn.addEventListener("click", () => { if (el.ruzIcsFile) el.ruzIcsFile.click(); });
+      if (el.ruzIcsFile) el.ruzIcsFile.addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        e.target.value = "";
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const parsed = parseIcsSchedule(String(reader.result || ""));
+          if (!parsed.length) {
+            setRuzStatus("В файле .ics не найдено занятий (VEVENT).", "warn");
+            showToast("Не найдено занятий в .ics", "warn", 3200);
+            return;
+          }
+          state.uniClasses = parsed;
+          writeLS(KEYS.uniClasses, state.uniClasses);
+          updateRuzSummaryUi();
+          renderTasks();
+          showToast(`Импортировано занятий: ${parsed.length}`, "success", 3200);
+        };
+        reader.readAsText(file, "utf-8");
+      });
+      if (el.ruzSchedClearBtn) el.ruzSchedClearBtn.addEventListener("click", () => {
+        openConfirm("Очистить расписание вуза?", "Загруженные пары РУЗ будут удалены из памяти браузера.", () => {
+          state.uniClasses = [];
+          writeLS(KEYS.uniClasses, state.uniClasses);
+          updateRuzSummaryUi();
+          renderTasks();
+          showToast("Пары РУЗ очищены", "info", 2000);
+        });
+      });
       function renderTasks() {
         const activeCount = state.tasks.filter(t => !t.done).length;
         el.tasksCountBadge.textContent = activeCount + " / " + state.tasks.length;
@@ -1883,25 +2172,45 @@
         el.navTaskBadge.classList.toggle("show", activeCount > 0);
         if (el.sideTaskCount) el.sideTaskCount.textContent = String(activeCount);
         updateStatsPanel();
-        // Right wing preview
+        // Right wing preview (tasks + today's/tomorrow's uni classes)
         if (el.sideTasksList) {
-          const preview = state.tasks.filter(t => !t.done).sort((a, b) => (a.due || "9999").localeCompare(b.due || "9999")).slice(0, 5);
+          const nowP = new Date(), todayP = toLocalDateStr(nowP);
+          const taskPrev = state.tasks.filter(t => !t.done).map(t => ({ isUni: false, id: t.id, sort: t.due || "9999", time: t.due ? fmtTimeOnly(t.due) : "—", title: t.title }));
+          const uniPrev = state.uniClasses.filter(c => c.date >= todayP).slice(0, 3).map(c => ({ isUni: true, id: c.id, sort: `${c.date}T${c.startTime}`, time: c.startTime, title: c.title }));
+          const preview = taskPrev.concat(uniPrev).sort((a, b) => a.sort.localeCompare(b.sort)).slice(0, 5);
           el.sideTasksList.innerHTML = preview.length
-            ? preview.map(t => `<div class="mini-item" data-id="${esc(t.id)}"><button class="mini-chk" type="button" data-act="toggle" aria-label="Готово"></button><span class="mini-time">${esc(t.due ? fmtTimeOnly(t.due) : "—")}</span><span class="mini-title">${esc(t.title)}</span></div>`).join("")
-            : `<div class="mini-empty">Активных задач нет</div>`;
+            ? preview.map(item => item.isUni
+                ? `<div class="mini-item uni"><span class="mini-time">${esc(item.time)}</span><span class="mini-title"><span class="uni-badge">РУЗ</span>${esc(item.title)}</span></div>`
+                : `<div class="mini-item" data-id="${esc(item.id)}"><button class="mini-chk" type="button" data-act="toggle" aria-label="Готово"></button><span class="mini-time">${esc(item.time)}</span><span class="mini-title">${esc(item.title)}</span></div>`).join("")
+            : `<div class="mini-empty">Активных задач и пар нет</div>`;
         }
         const now = new Date(), todayStr = toLocalDateStr(now);
         const tom = new Date(now.getTime()); tom.setDate(tom.getDate() + 1); const tomStr = toLocalDateStr(tom);
-        const list = state.tasks.filter(t => {
+        const filteredTasks = state.tasks.filter(t => {
           if (state.taskFilter === "active") return !t.done;
           if (state.taskFilter === "done") return t.done;
           if (state.taskFilter === "today") return !t.due || t.due.slice(0, 10) === todayStr;
           if (state.taskFilter === "tomorrow") return t.due && t.due.slice(0, 10) === tomStr;
           return true;
-        });
-        if (!list.length) { el.tasksList.innerHTML = `<div class="mini-empty" style="text-align:center;padding:24px;border:1px dashed var(--border);">Записей нет. Добавьте задачу выше или голосом.</div>`; return; }
+        }).map(t => ({ isUni: false, sort: t.due || "9999", data: t }));
+        const filteredUnis = (state.taskFilter === "done") ? [] : state.uniClasses.filter(c => {
+          if (state.taskFilter === "today") return c.date === todayStr;
+          if (state.taskFilter === "tomorrow") return c.date === tomStr;
+          if (state.taskFilter === "active") return c.date >= todayStr;
+          return true;
+        }).map(c => ({ isUni: true, sort: `${c.date}T${c.startTime}`, data: c }));
+        const merged = filteredTasks.concat(filteredUnis).sort((a, b) => a.sort.localeCompare(b.sort));
+        if (!merged.length) { el.tasksList.innerHTML = `<div class="mini-empty" style="text-align:center;padding:24px;border:1px dashed var(--border);">Записей нет. Добавьте задачу или загрузите пары РУЗ выше.</div>`; return; }
         const nowMs = Date.now();
-        el.tasksList.innerHTML = list.map(t => {
+        el.tasksList.innerHTML = merged.map(entry => {
+          if (entry.isUni) {
+            const c = entry.data;
+            const dLbl = new Date(c.date + "T12:00:00").toLocaleDateString("ru-RU", { day: "2-digit", month: "short", weekday: "short" });
+            const tmLbl = c.endTime ? `${c.startTime}–${c.endTime}` : c.startTime;
+            const extras = [c.room, c.teacher, c.kind].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join("");
+            return `<div class="task-row uni-row"><div class="row-body"><div class="row-title"><span class="uni-badge">РУЗ · ${esc(c.group || getRuzGroup())}</span>${esc(c.title)}</div><div class="row-meta"><span style="color:var(--warn);">${esc(dLbl)} · ${esc(tmLbl)}</span>${extras}</div></div></div>`;
+          }
+          const t = entry.data;
           const overdue = !t.done && t.due && new Date(t.due).getTime() < nowMs;
           return `<div class="task-row ${t.done ? "done" : ""}" data-id="${esc(t.id)}"><button class="chk-btn" type="button" data-act="toggle">${t.done ? "✓" : ""}</button><div class="row-body"><div class="row-title">${esc(t.title)}</div><div class="row-meta">${t.due ? `<span class="${overdue ? "overdue" : ""}">${overdue ? "Просрочено: " : ""}${esc(fmtDue(t.due))}</span>` : `<span>Без срока</span>`}</div></div><button class="tb-icon" type="button" data-act="del" aria-label="Удалить">×</button></div>`;
         }).join("");
@@ -2043,38 +2352,51 @@
       const scrollChat = () => requestAnimationFrame(() => { if (el.chatStream) el.chatStream.scrollTop = el.chatStream.scrollHeight; });
       const fmtClockShort = ts => new Date(ts).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
       function renderScheduleCardHtml(card) {
-        const tasks = getTasksForScope(card.scope || "today");
+        const items = getMergedScheduleForScope(card.scope || "today");
         const scopeLabel = card.scope === "tomorrow" ? "Завтра" : card.scope === "week" ? "На 7 дней" : "Сегодня";
         const d = new Date(); if (card.scope === "tomorrow") d.setDate(d.getDate() + 1);
         const dateHeader = card.scope === "week" ? scopeLabel : `${scopeLabel} · ${d.toLocaleDateString("ru-RU", { day: "numeric", month: "long", weekday: "short" })}`;
-        const rows = tasks.length
-          ? `<div class="hc-rows">${tasks.map(t => `<div class="hc-row ${t.done ? "done" : ""}"><span class="hc-time">${esc(fmtTimeOnly(t.due))}</span><span>${esc(t.title)}</span></div>`).join("")}</div>`
-          : `<div class="mini-empty">На этот период записей нет, ${esc(getAddr())}.</div>`;
-        return `<div class="holo-card"><div class="hc-head"><span>◷ Расписание · ${esc(dateHeader)}</span><span>${tasks.length}</span></div>${rows}</div>`;
+        const rows = items.length
+          ? `<div class="hc-rows">${items.map(it => it.isUni
+              ? `<div class="hc-row uni"><span class="hc-time">${esc(it.timeLabel)}</span><span><span class="uni-badge">РУЗ</span>${esc(it.title)}${it.meta ? ` <span style="color:var(--text-muted);font-size:11px;">(${esc(it.meta)})</span>` : ""}</span></div>`
+              : `<div class="hc-row ${it.done ? "done" : ""}"><span class="hc-time">${esc(it.timeLabel)}</span><span>${esc(it.title)}</span></div>`).join("")}</div>`
+          : `<div class="mini-empty">На этот период записей и пар нет, ${esc(getAddr())}.</div>`;
+        return `<div class="holo-card"><div class="hc-head"><span>◷ Расписание · ${esc(dateHeader)}</span><span>${items.length}</span></div>${rows}</div>`;
       }
       function renderBriefingCardHtml(card) {
         const wText = card.weather ? `${card.weather.temp}°C · ${card.weather.desc}` : "нет данных";
-        const todayTasks = getTasksForScope("today").filter(t => !t.done);
-        const tomTasks = getTasksForScope("tomorrow").filter(t => !t.done);
-        const combined = todayTasks.slice(0, 4).map(t => ({ tag: fmtTimeOnly(t.due), title: t.title }))
-          .concat(tomTasks.slice(0, 3).map(t => ({ tag: "Завтра " + fmtTimeOnly(t.due), title: t.title })));
-        return `<div class="holo-card"><div class="hc-head"><span>✦ Оперативная сводка</span><span>${esc(card.dateLabel || "")}</span></div><div class="hc-grid"><div class="hc-stat"><div class="hc-stat-k">Время</div><div class="hc-stat-v">${esc(card.timeLabel || "")}</div></div><div class="hc-stat"><div class="hc-stat-k">Погода</div><div class="hc-stat-v" style="font-size:11px;">${esc(wText)}</div></div><div class="hc-stat"><div class="hc-stat-k">Сегодня</div><div class="hc-stat-v">${todayTasks.length}</div></div><div class="hc-stat"><div class="hc-stat-k">Таймеры</div><div class="hc-stat-v">${state.timers.length}</div></div></div>${combined.length ? `<div class="hc-rows">${combined.map(i => `<div class="hc-row"><span class="hc-time">${esc(i.tag)}</span><span>${esc(i.title)}</span></div>`).join("")}</div>` : `<div class="mini-empty">Расписание свободно.</div>`}<div class="hc-note">${esc(card.summary || "")}</div></div>`;
+        const todayItems = getMergedScheduleForScope("today").filter(i => !i.done);
+        const tomItems = getMergedScheduleForScope("tomorrow").filter(i => !i.done);
+        const combined = todayItems.slice(0, 5).map(i => ({ tag: i.timeLabel, title: i.title, isUni: i.isUni }))
+          .concat(tomItems.slice(0, 3).map(i => ({ tag: "Завтра " + i.timeLabel, title: i.title, isUni: i.isUni })));
+        return `<div class="holo-card"><div class="hc-head"><span>✦ Оперативная сводка</span><span>${esc(card.dateLabel || "")}</span></div><div class="hc-grid"><div class="hc-stat"><div class="hc-stat-k">Время</div><div class="hc-stat-v">${esc(card.timeLabel || "")}</div></div><div class="hc-stat"><div class="hc-stat-k">Погода</div><div class="hc-stat-v" style="font-size:11px;">${esc(wText)}</div></div><div class="hc-stat"><div class="hc-stat-k">Сегодня</div><div class="hc-stat-v">${todayItems.length}</div></div><div class="hc-stat"><div class="hc-stat-k">Таймеры</div><div class="hc-stat-v">${state.timers.length}</div></div></div>${combined.length ? `<div class="hc-rows">${combined.map(i => `<div class="hc-row ${i.isUni ? "uni" : ""}"><span class="hc-time">${esc(i.tag)}</span><span>${i.isUni ? '<span class="uni-badge">РУЗ</span>' : ""}${esc(i.title)}</span></div>`).join("")}</div>` : `<div class="mini-empty">Расписание свободно.</div>`}<div class="hc-note">${esc(card.summary || "")}</div></div>`;
       }
       function renderChat() {
-        const lastAssistant = [...state.messages].reverse().find(m => m.role === "assistant" && m.text);
+        const lastAssistant = [...state.messages].reverse().find(m => m.role === "assistant" && m.text && !m.card);
         if (lastAssistant && el.readoutText) {
           el.readoutText.textContent = lastAssistant.text;
           if (el.readoutTime) el.readoutTime.textContent = fmtClockShort(lastAssistant.ts);
         }
-        if (el.consoleCount) el.consoleCount.textContent = `${state.messages.length} ЗАП.`;
-        el.chatStream.innerHTML = state.messages.map(m => {
-          if (m.card?.type === "schedule") return renderScheduleCardHtml(m.card);
-          if (m.card?.type === "briefing") return renderBriefingCardHtml(m.card);
-          const prefix = m.role === "user" ? "ВЫ ›" : "J.A.R.V.I.S ›";
-          const img = m.thumb ? `<img class="log-thumb" src="${esc(m.thumb)}" alt="Фото" />` : "";
-          return `<div class="log-line ${m.role === "user" ? "user" : "assistant"}"><span class="log-prefix">${prefix}</span><span class="log-text">${esc(m.text)}</span>${img}</div>`;
-        }).join("");
+        // Skip latest assistant entry inside log so it never duplicates КАНАЛ ВЫВОДА
+        const logMsgs = lastAssistant ? state.messages.filter(m => m.id !== lastAssistant.id) : state.messages;
+        if (el.consoleCount) el.consoleCount.textContent = `${logMsgs.length} ЗАП.`;
+        el.chatStream.innerHTML = logMsgs.length
+          ? logMsgs.map(m => {
+              if (m.card?.type === "schedule") return renderScheduleCardHtml(m.card);
+              if (m.card?.type === "briefing") return renderBriefingCardHtml(m.card);
+              const prefix = m.role === "user" ? "ВЫ ›" : "J.A.R.V.I.S ›";
+              const img = m.thumb ? `<img class="log-thumb" src="${esc(m.thumb)}" alt="Фото" />` : "";
+              return `<div class="log-line ${m.role === "user" ? "user" : "assistant"}"><span class="log-prefix">${prefix}</span><span class="log-text">${esc(m.text)}</span>${img}</div>`;
+            }).join("")
+          : `<div class="mini-empty" style="padding:4px 2px;">Предыдущих записей нет.</div>`;
         scrollChat();
+      }
+      if (el.toggleConsoleBtn && el.consoleWrap) {
+        el.toggleConsoleBtn.addEventListener("click", () => {
+          state.consoleCollapsed = !state.consoleCollapsed;
+          el.consoleWrap.classList.toggle("collapsed", state.consoleCollapsed);
+          el.toggleConsoleBtn.textContent = state.consoleCollapsed ? "Показать" : "Скрыть";
+        });
       }
       const persistMessages = () => writeLS(KEYS.messages, state.messages.slice(-60).map(m => m.thumb ? Object.assign({}, m, { thumb: undefined }) : m));
       function pushMsg(role, text, extra = {}) {
@@ -2084,11 +2406,16 @@
       }
       function showScheduleCard(scope = "today", speakSummary = true) {
         const s = ["today", "tomorrow", "week"].includes(scope) ? scope : "today";
-        const tasks = getTasksForScope(s);
+        const items = getMergedScheduleForScope(s);
+        const unis = items.filter(i => i.isUni).length;
         const label = s === "tomorrow" ? "завтра" : s === "week" ? "ближайшую неделю" : "сегодня";
-        const summary = tasks.length
-          ? `На ${label} запланировано задач: ${tasks.length}. Первая — «${tasks[0].title}»${tasks[0].due ? " в " + fmtTimeOnly(tasks[0].due) : ""}.`
-          : `На ${label} ничего не запланировано, ${getAddr()}. Добавить задачу?`;
+        let summary;
+        if (items.length) {
+          const uniPart = unis ? ` (из них пар РУЗ: ${unis})` : "";
+          summary = `На ${label} записей: ${items.length}${uniPart}. Первая — «${items[0].title}» в ${items[0].timeLabel}.`;
+        } else {
+          summary = `На ${label} ничего не запланировано и пар нет, ${getAddr()}.`;
+        }
         pushMsg("assistant", summary);
         pushMsg("assistant", "", { card: { type: "schedule", scope: s } });
         if (speakSummary) speak(summary);
@@ -2140,11 +2467,15 @@
         const now = new Date(), hr = now.getHours();
         const greet = hr < 12 ? "Доброе утро" : hr < 18 ? "Добрый день" : "Добрый вечер";
         const addr = getAddr(), weather = await fetchWeather();
-        const todayActive = getTasksForScope("today").filter(t => !t.done);
-        const tomActive = getTasksForScope("tomorrow").filter(t => !t.done);
+        const todayActive = getMergedScheduleForScope("today").filter(t => !t.done);
+        const tomActive = getMergedScheduleForScope("tomorrow").filter(t => !t.done);
+        const todayUnis = todayActive.filter(i => i.isUni).length;
         let spoken = `${greet}, ${addr}. `;
         if (weather) spoken += `За окном ${weather.temp} градусов, ${weather.desc}. `;
-        spoken += todayActive.length ? `На сегодня ${todayActive.length} акт. задач, ближайшая — ${todayActive[0].title}. ` : `На сегодня срочных дел нет. `;
+        if (todayActive.length) {
+          const uStr = todayUnis ? ` (включая пар: ${todayUnis})` : "";
+          spoken += `На сегодня записей: ${todayActive.length}${uStr}, ближайшая — ${todayActive[0].title}. `;
+        } else spoken += `На сегодня срочных дел и пар нет. `;
         if (tomActive.length) spoken += `На завтра в плане ${tomActive.length}.`;
         pushMsg("assistant", spoken.trim());
         pushMsg("assistant", "", { card: { type: "briefing", dateLabel: now.toLocaleDateString("ru-RU", { day: "numeric", month: "short", weekday: "short" }), timeLabel: now.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" }), weather, summary: spoken.trim() } });
@@ -2185,7 +2516,7 @@
       function tryOfflineRoute(rawText) {
         const text = rawText.trim(), lower = text.toLowerCase().replace(/^джарвис[,:\s]+/i, "").trim(), addr = getAddr();
         if (/^(?:сводка|утренняя\s+сводка|брифинг|отч[ёе]т)\b/i.test(lower)) return { action: "briefing" };
-        if (/расписание|планы\s+на/i.test(lower) && !/^(?:добавь|создай|запиши|удали)/i.test(lower)) {
+        if (/расписание|планы\s+на|какие\s+пары|что\s+за\s+пары|есть\s+(?:ли\s+)?пары|мои\s+пары/i.test(lower) && !/^(?:добавь|создай|запиши|удали)/i.test(lower)) {
           return { action: "schedule", scope: /завтра/i.test(lower) ? "tomorrow" : /недел/i.test(lower) ? "week" : "today" };
         }
         const addM = lower.match(/^(?:добавь|создай|запиши|поставь)\s+задачу[:\s]+(.+)$/i) || lower.match(/^напомни(?:\s+мне)?[:\s]+(.+)$/i);
@@ -2257,6 +2588,8 @@
         const addr = getAddr();
         const memCompact = state.memory.slice(0, 12).map(m => `${m.title}: ${m.content}`).join(" | ");
         const activeTasks = state.tasks.filter(t => !t.done).slice(0, 10).map(t => `${t.title}${t.due ? " (" + t.due.slice(0, 16) + ")" : ""}`).join("; ");
+        const uniToday = getUniClassesForScope("today").slice(0, 6).map(c => `${c.startTime} ${c.title}${c.room ? " [" + c.room + "]" : ""}`).join("; ");
+        const uniTom = getUniClassesForScope("tomorrow").slice(0, 6).map(c => `${c.startTime} ${c.title}${c.room ? " [" + c.room + "]" : ""}`).join("; ");
         return [
           `Ты — J.A.R.V.I.S., личный ИИ-дворецкий в духе Железного человека. Обращайся к пользователю «${addr}».`,
           `Характер: спокойный, острый на ум, сдержанно-вежливый, с лёгкой сухой иронией. Предугадывай следующий шаг и кратко уточняй недостающие детали.`,
@@ -2264,6 +2597,8 @@
           `Сейчас: ${new Date().toLocaleString("ru-RU")}.`,
           memCompact ? `Память: ${memCompact}` : "",
           activeTasks ? `Активные задачи: ${activeTasks}` : "Активных задач нет.",
+          uniToday ? `Пары РУЗ (${getRuzGroup()}) сегодня: ${uniToday}` : "",
+          uniTom ? `Пары РУЗ (${getRuzGroup()}) завтра: ${uniTom}` : "",
           `Скрытый блок действия при необходимости (пользователь не увидит): \x3caction\x3e{...}\x3c/action\x3e. Типы: {"type":"add_task","title":"...","date":"YYYY-MM-DD","time":"HH:MM"}, {"type":"complete_task","title":"..."}, {"type":"delete_task","title":"..."}, {"type":"set_timer","seconds":300,"label":"5 мин."}, {"type":"save_memory","category":"fact|rule|style","title":"...","content":"..."}, {"type":"show_schedule","scope":"today|tomorrow|week"}, {"type":"briefing"}.`
         ].filter(Boolean).join("\n");
       }
@@ -2388,6 +2723,8 @@
         el.modeBadge.textContent = isAi ? "HYBRID · AI" : "ЭКОНОМ";
         el.userAddressInput.value = s.userAddress || "сэр";
         el.weatherCityInput.value = s.weatherCity || "";
+        if (el.ruzGroupInput) el.ruzGroupInput.value = s.ruzGroup || "МС221";
+        updateRuzSummaryUi();
         el.apiProviderSelect.value = s.provider || "gemini";
         el.endpointRow.style.display = s.provider === "openai" ? "flex" : "none";
         el.apiEndpointInput.value = s.endpoint || "";
@@ -2420,6 +2757,7 @@
       });
       el.userAddressInput.addEventListener("input", () => { state.settings.userAddress = el.userAddressInput.value.trim() || "сэр"; writeLS(KEYS.settings, state.settings); });
       el.weatherCityInput.addEventListener("input", () => { state.settings.weatherCity = el.weatherCityInput.value.trim(); writeLS(KEYS.settings, state.settings); });
+      if (el.ruzGroupInput) el.ruzGroupInput.addEventListener("input", () => { state.settings.ruzGroup = el.ruzGroupInput.value.trim() || "МС221"; writeLS(KEYS.settings, state.settings); if (el.ruzSchedBadge) el.ruzSchedBadge.textContent = getRuzGroup(); });
       el.modeOfflineBtn.addEventListener("click", () => { state.settings.mode = "offline"; saveSettings(); });
       el.modeAiBtn.addEventListener("click", () => { state.settings.mode = "ai"; saveSettings(); });
       el.apiProviderSelect.addEventListener("change", () => {
@@ -2470,7 +2808,7 @@
         openConfirm("Полный сброс?", "Будут удалены задачи, память, журнал и настройки API.", () => {
           try { Object.values(KEYS).forEach(k => localStorage.removeItem(k)); } catch (e) {}
           state.messages = [welcomeMsg(DEFAULT_SETTINGS.userAddress)]; state.tasks = []; state.memory = DEFAULT_MEMORY.slice();
-          state.settings = Object.assign({}, DEFAULT_SETTINGS); state.timers = [];
+          state.settings = Object.assign({}, DEFAULT_SETTINGS); state.timers = []; state.uniClasses = []; updateRuzSummaryUi();
           renderSettings(); renderChat(); renderTasks(); renderMemory(); renderTimers();
           showToast("Данные сброшены", "info", 2200);
         });
